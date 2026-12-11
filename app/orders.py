@@ -35,8 +35,10 @@ def validated_order(request, allowed_accounts):
         if not isinstance(item, dict) or not isinstance(item.get("sku"), str):
             raise OrderError("Each order line needs a product SKU.")
         quantity = item.get("cases")
-        if isinstance(quantity, str) and quantity.isascii() and quantity.isdecimal():
-            quantity = int(quantity)
+        if isinstance(quantity, str):
+            quantity = quantity.strip()
+            if quantity.isascii() and quantity.isdecimal():
+                quantity = int(quantity)
         if type(quantity) is not int or not 1 <= quantity <= 100:
             raise OrderError("Enter between 1 and 100 whole cases per product.")
         quantities[item["sku"]] += quantity
