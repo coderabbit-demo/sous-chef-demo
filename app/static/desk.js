@@ -137,7 +137,8 @@ function renderOrders() {
 }
 
 function renderAccounts() {
-  root.innerHTML = `${heading('Accounts', 'Your assigned kitchens and delivery schedules.')}
+  root.innerHTML = `${heading('Accounts', 'Your assigned kitchens and delivery schedules.',
+    '<a class="button" href="/api/accounts.csv" download="marketline-accounts.csv">Export accounts</a>')}
     <div class="account-grid">${state.data.accounts.map(entry => `<section class="account-card">
       <span class="pill">${escapeHTML(entry.tier)}</span><h2>${escapeHTML(entry.name)}</h2><p>${escapeHTML(entry.territory)}</p>
       <dl><div><dt>Primary contact</dt><dd>${escapeHTML(entry.contact)}</dd></div><div><dt>Delivery days</dt><dd>${escapeHTML(entry.delivery)}</dd></div><div><dt>Market</dt><dd>${escapeHTML(entry.market)}</dd></div></dl>
