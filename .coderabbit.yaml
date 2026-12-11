@@ -1,0 +1,17 @@
+# yaml-language-server: $schema=https://www.coderabbit.ai/integrations/schema.v3.json
+version: 3
+reviews:
+  behavior:
+    code_guidelines:
+      enabled: true
+      filePatterns:
+        - files: 'sous-chef-shared:guides/substitution/SKILL.md'
+          applyTo: 'app/account_insights.py'
+        - files: 'sous-chef-shared:guides/erp-gateway.md'
+          applyTo: 'app/erp/**'
+    multi_repo_analysis:
+      automatic_linking_mode: disabled
+      linked_repositories:
+        - repository: coderabbit-demo/sous-chef-shared
+          instructions: Read the source implementation of rank_substitutes and the ERP order submission boundary before assessing alternate ranking or new order write paths.
+    security_risk_instructions: All order mutations go through OrderGateway.submit, which verifies account scope, reserves inventory, and records the handoff. Treat new paths that write order data outside that boundary as sensitive. All customers, inventory, and order records in this sandbox are synthetic.

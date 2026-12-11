@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>Marketline Sales Desk</title>
+  <link rel="stylesheet" href="/desk.css">
+  <script type="module" src="/desk.js"></script>
+</head>
+<body>
+  <aside class="sidebar" aria-label="Workspace">
+    <a class="brand" href="#overview"><span class="brand-mark" aria-hidden="true">M</span><span>Marketline<small>Sales Desk</small></span></a>
+    <nav aria-label="Sales desk">
+      <a href="#overview" data-view="overview"><span aria-hidden="true">◫</span>Overview</a>
+      <a href="#quick-order" data-view="quick-order"><span aria-hidden="true">⊞</span>Quick Order</a>
+      <a href="#orders" data-view="orders"><span aria-hidden="true">≣</span>Order History</a>
+      <a href="#accounts" data-view="accounts"><span aria-hidden="true">◉</span>Accounts</a>
+      <a href="#storefront" data-view="storefront"><span aria-hidden="true">↗</span>Storefront</a>
+    </nav>
+    <div class="sidebar-footer"><span class="avatar">JD</span><div><strong>Jordan Díaz</strong><small>Territory sales</small></div></div>
+  </aside>
+  <div class="workspace">
+    <header class="topbar"><span id="breadcrumb">Sales Desk</span><div><span class="status-dot"></span> Demo workspace</div></header>
+    <main id="main" tabindex="-1"><p role="status">Loading the sales desk…</p></main>
+  </div>
+  <dialog id="modal" aria-labelledby="modal-title"></dialog>
+  <div id="toast" role="status" aria-live="polite"></div>
+</body>
+</html>
