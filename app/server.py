@@ -9,6 +9,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import parse_qs, urlsplit
 
+from .account_exports import account_list_csv
 from .catalog import ACCOUNTS, REP_ACCOUNTS, products_for_storefront
 from .ledger import Ledger
 from .orders import OrderError, OrderGateway
@@ -68,6 +69,9 @@ class SalesDeskHandler(BaseHTTPRequestHandler):
         elif route.path == "/api/desk":
             self.respond_json(HTTPStatus.OK, {"accounts": ACCOUNTS, "catalog": self.catalog(),
                                               "orders": self.ledger.orders(), "today": date.today().isoformat()})
+        elif route.path == "/api/accounts.csv":
+            assigned = (account for account in ACCOUNTS if account["id"] in REP_ACCOUNTS)
+            self.respond(HTTPStatus.OK, account_list_csv(assigned).encode(), "text/csv; charset=utf-8")
         elif route.path == "/api/substitutions":
             sku = parse_qs(route.query).get("sku", [""])[0]
             products = self.catalog()
