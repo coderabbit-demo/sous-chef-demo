@@ -1,16 +1,14 @@
 ---
 id: shared-substitution-policy
-name: Shared substitution model
+name: Reuse existing business rules
 paths:
-  - 'app/account_insights.py'
-  - 'app/server.py'
-  - 'app/static/**'
+  - 'app/**'
 mode: error
 report: platform
 ---
 
-Examine the changed code for new or modified logic that chooses, ranks, or infers replacements for out-of-stock products. The canonical policy is `commerce_rules/substitutions.py` in `coderabbit-demo/sous-chef-shared`. The app imports its versioned copy as `app.vendor.commerce_rules.substitutions.rank_substitutes`.
+When a change introduces or modifies a business rule, look for an existing implementation in this repository or a linked repository. Compare observable behavior such as eligibility, validation, selection, or state transitions. Different names and call sites can implement the same rule.
 
-Pass when changed code calls the canonical function directly or uses the existing `/api/substitutions` endpoint. Also pass when there are no changes to replacement eligibility or ranking, or when a change only decides which unavailable products to display.
+Pass when the change reuses the existing rule, implements a materially different requirement, or leaves business rules unchanged. Presentation-only changes are fine.
 
-Fail when a page or route selects replacement candidates, applies its own compatibility rules, or ranks alternatives using a new implementation. Give the filename and function, link the canonical source when available, and explain how to reuse it. Use Inconclusive when the changed behavior cannot be determined from the accessible evidence.
+Fail only when you can point to both the new implementation and an existing rule that serves the same purpose. Cite the relevant files or symbols, explain where the behavior could drift, and suggest a way to reuse the rule. Use Inconclusive if the available evidence cannot establish whether the implementations serve the same purpose.
