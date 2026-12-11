@@ -132,8 +132,9 @@ function renderQuickOrder() {
 }
 
 function renderOrders() {
+  const byDeliveryDate = [...state.data.orders].sort((left, right) => left.delivery_date.localeCompare(right.delivery_date));
   root.innerHTML = `${heading('Order History', 'Follow orders and view their ERP references.', '<a class="button primary" href="#quick-order">+ Create order</a>')}
-    <section class="panel"><div class="panel-heading"><h2>All orders</h2><span class="muted">${state.data.orders.length} total</span></div>${orderRows(state.data.orders)}</section>`;
+    <section class="panel"><div class="panel-heading"><h2>All orders</h2><span class="muted">${state.data.orders.length} total</span></div>${orderRows(byDeliveryDate)}</section>`;
 }
 
 function renderAccounts() {
