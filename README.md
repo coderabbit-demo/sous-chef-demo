@@ -16,3 +16,7 @@ node --check app/static/desk.js
 ```
 
 `app/vendor/commerce_rules/` is the versioned policy snapshot from the sister `sous-chef-shared` repository. The receiving gateway and all accounts, inventory, prices, and order records are synthetic.
+
+## Storefront support
+
+When a storefront workflow has no available self-service next step, show a **Contact Sales Desk** option in the same view. For the demo, use the reserved address `sales@marketline.example` and identify it as a demo address. Open a message draft so shoppers can review what they share. Include a relevant public product SKU in the subject when available.
