@@ -176,11 +176,20 @@ function openModal(title, content) {
 
 async function openSubstitutions(sku) {
   const data = await api(`/api/substitutions?sku=${encodeURIComponent(sku)}`);
-  const allowAdd = location.hash === '#quick-order';
-  const content = data.alternatives.map(item => `<div class="list-item"><div><strong>${escapeHTML(item.name)}</strong>
+  const view = location.hash;
+  const allowAdd = view === '#quick-order';
+  let content = data.alternatives.map(item => `<div class="list-item"><div><strong>${escapeHTML(item.name)}</strong>
     <small>${escapeHTML(item.origin)} · ${item.pack_size} per case · ${item.stock} cases</small></div>
     ${allowAdd ? `<button class="button small" data-add="${escapeHTML(item.sku)}">+ Add case</button>` : `<strong>${money(item.price_cents)}</strong>`}</div>`).join('');
-  openModal(`Alternatives for ${data.product.name}`, content || '<p class="message">There are no eligible substitutions for this item.</p>');
+  if (!content) {
+    content = '<p class="message">There are no eligible substitutions for this item.</p>';
+    if (view === '#storefront') {
+      const subject = encodeURIComponent(`Product availability: ${data.product.sku}`);
+      content += `<a class="button" href="mailto:sales@marketline.example?subject=${subject}">Contact Sales Desk</a>
+        <p class="message">Opens an email draft to sales@marketline.example (demo address).</p>`;
+    }
+  }
+  openModal(`Alternatives for ${data.product.name}`, content);
 }
 
 function openOrder(orderId) {

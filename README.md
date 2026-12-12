@@ -13,6 +13,7 @@ Open `http://127.0.0.1:4178`. The app requires Python 3.12 or later. It uses a l
 ```sh
 python3 -m unittest discover -s tests -v
 node --check app/static/desk.js
+node --test tests/test_storefront.mjs
 ```
 
 `app/vendor/commerce_rules/` is the versioned policy snapshot from the sister `sous-chef-shared` repository. The receiving gateway and all accounts, inventory, prices, and order records are synthetic.
