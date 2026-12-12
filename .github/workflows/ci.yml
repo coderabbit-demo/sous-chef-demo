@@ -22,3 +22,4 @@ jobs:
           node-version: '22'
       - run: python -m unittest discover -s tests -v
       - run: node --check app/static/desk.js
+      - run: node --test tests/test_storefront.mjs
