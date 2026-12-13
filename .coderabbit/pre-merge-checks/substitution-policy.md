@@ -4,7 +4,7 @@ name: Reuse existing business rules
 paths:
   - 'app/**'
 mode: error
-report: platform
+report: coderabbit
 ---
 
 When a change introduces or modifies a business rule, look for an existing implementation in this repository or a linked repository. Compare observable behavior such as eligibility, validation, selection, or state transitions. Different names and call sites can implement the same rule.

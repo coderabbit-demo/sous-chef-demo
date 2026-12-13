@@ -1,6 +1,9 @@
 # yaml-language-server: $schema=https://www.coderabbit.ai/integrations/schema.v3.json
 version: 3
 reviews:
+  auto_review:
+    base_branches:
+      - '^demo/pr-walkthrough$'
   behavior:
     code_guidelines:
       enabled: true
@@ -14,4 +17,11 @@ reviews:
       linked_repositories:
         - repository: coderabbit-demo/sous-chef-shared
           instructions: Read the source implementation of rank_substitutes and the ERP order submission boundary before assessing alternate ranking or new order write paths.
-    security_risk_instructions: All order mutations go through OrderGateway.submit, which verifies account scope, reserves inventory, and records the handoff. Treat new paths that write order data outside that boundary as sensitive. All customers, inventory, and order records in this sandbox are synthetic.
+    security_risk_instructions: >-
+      All order mutations go through OrderGateway.submit, which verifies account scope,
+      reserves inventory, and records the handoff. Treat new paths that write order data
+      outside that boundary as sensitive. Marketline Sales Desk is a staff-facing tool.
+      JavaScript that runs in the Sales Desk must be served with the app. Flag new
+      runtime scripts loaded from third-party origins because they execute in the same
+      page as the Sales Desk and can access its data and APIs. Marketline demo records
+      are synthetic.
