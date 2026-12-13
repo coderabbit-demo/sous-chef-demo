@@ -188,7 +188,8 @@ function openOrder(orderId) {
   if (!order) return;
   openModal(order.order_id, `<p class="message">${escapeHTML(account(order.account_id)?.name)} · Delivery ${day(order.delivery_date)} · ERP ${escapeHTML(order.erp_reference)}</p>
     ${order.lines.map(line => `<div class="list-item"><div><strong>${escapeHTML(line.name)}</strong><small>${line.cases} cases</small></div><strong>${money(line.line_total_cents)}</strong></div>`).join('')}
-    <div class="total"><span>Order total</span><span>${money(order.total_cents)}</span></div>`);
+    <div class="total"><span>Order total</span><span>${money(order.total_cents)}</span></div>
+    <button class="button primary full" data-reorder="${escapeHTML(order.order_id)}">Queue reorder</button>`);
 }
 
 document.addEventListener('click', async event => {
@@ -213,6 +214,18 @@ document.addEventListener('click', async event => {
     try { await openSubstitutions(substitutes); }
     catch (error) { notify(error.message); }
     finally { button.disabled = false; }
+  } else if (button.dataset.reorder) {
+    button.disabled = true;
+    try {
+      const result = await api(`/api/erp/reorders?order_id=${encodeURIComponent(button.dataset.reorder)}`, { method: 'POST' });
+      state.data = await api('/api/desk');
+      modal.close();
+      render();
+      notify(`${result.order_id} queued for the next handoff.`);
+    } catch (error) {
+      notify(error.message);
+      button.disabled = false;
+    }
   } else if (order) {
     openOrder(order);
   } else if (accountId) {

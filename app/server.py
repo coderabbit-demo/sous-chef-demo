@@ -10,6 +10,7 @@ from pathlib import Path
 from urllib.parse import parse_qs, urlsplit
 
 from .catalog import ACCOUNTS, REP_ACCOUNTS, products_for_storefront
+from .erp.reorder import queue_reorder
 from .ledger import Ledger
 from .orders import OrderError, OrderGateway
 from .vendor.commerce_rules.substitutions import rank_substitutes
@@ -81,7 +82,16 @@ class SalesDeskHandler(BaseHTTPRequestHandler):
             self.respond_json(HTTPStatus.NOT_FOUND, {"error": "Page not found."})
 
     def do_POST(self):
-        if urlsplit(self.path).path != "/api/orders":
+        route = urlsplit(self.path)
+        if route.path == "/api/erp/reorders":
+            order_id = parse_qs(route.query).get("order_id", [""])[0]
+            result = queue_reorder(self.ledger, order_id)
+            if result is None:
+                self.respond_json(HTTPStatus.NOT_FOUND, {"error": "Order not found."})
+                return
+            self.respond_json(HTTPStatus.CREATED, result)
+            return
+        if route.path != "/api/orders":
             self.respond_json(HTTPStatus.NOT_FOUND, {"error": "Page not found."})
             return
         if self.headers.get_content_type() != "application/json":
