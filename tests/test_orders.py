@@ -30,6 +30,16 @@ class OrdersTests(TestCase):
         self.assertEqual(self.ledger.stock()["DA-2010"], before - 2)
         self.assertEqual(self.ledger.orders(), [result])
 
+    def test_imported_case_count_ignores_surrounding_spaces(self):
+        self.order["items"][0]["cases"] = " 3 "
+        result = self.gateway.submit(self.order, REP_ACCOUNTS, "order-csv-qty-1")
+        self.assertEqual(result["lines"][0]["cases"], 3)
+
+    def test_imported_case_count_rejects_partial_cases(self):
+        self.order["items"][0]["cases"] = "2.5"
+        with self.assertRaisesRegex(OrderError, "whole cases"):
+            self.gateway.submit(self.order, REP_ACCOUNTS, "order-csv-qty-2")
+
     def test_retry_returns_the_original_order(self):
         first = self.gateway.submit(self.order, REP_ACCOUNTS, "order-test-2")
         retry = self.gateway.submit(self.order, REP_ACCOUNTS, "order-test-2")
