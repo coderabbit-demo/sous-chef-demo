@@ -137,7 +137,8 @@ function renderOrders() {
 }
 
 function renderAccounts() {
-  root.innerHTML = `${heading('Accounts', 'Your assigned kitchens and delivery schedules.')}
+  root.innerHTML = `${heading('Accounts', 'Your assigned kitchens and delivery schedules.',
+    '<button class="button" data-availability="true">Availability insights</button>')}
     <div class="account-grid">${state.data.accounts.map(entry => `<section class="account-card">
       <span class="pill">${escapeHTML(entry.tier)}</span><h2>${escapeHTML(entry.name)}</h2><p>${escapeHTML(entry.territory)}</p>
       <dl><div><dt>Primary contact</dt><dd>${escapeHTML(entry.contact)}</dd></div><div><dt>Delivery days</dt><dd>${escapeHTML(entry.delivery)}</dd></div><div><dt>Market</dt><dd>${escapeHTML(entry.market)}</dd></div></dl>
@@ -213,6 +214,18 @@ document.addEventListener('click', async event => {
     try { await openSubstitutions(substitutes); }
     catch (error) { notify(error.message); }
     finally { button.disabled = false; }
+  } else if (button.dataset.availability) {
+    button.disabled = true;
+    try {
+      const insights = await api('/api/account-insights/availability');
+      openModal('Account availability insights', insights.map(({ product, alternatives }) => `
+        <div class="list-item"><div><strong>${escapeHTML(product.name)}</strong><small>${escapeHTML(product.sku)}</small></div>
+        <span>${alternatives.map(item => escapeHTML(item.name)).join(', ') || 'No alternatives'}</span></div>`).join(''));
+    } catch (error) {
+      notify(error.message);
+    } finally {
+      button.disabled = false;
+    }
   } else if (order) {
     openOrder(order);
   } else if (accountId) {
