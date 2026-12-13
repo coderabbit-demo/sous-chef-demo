@@ -93,7 +93,7 @@ function showCatalog() {
     .some(field => field.toLowerCase().includes(query)));
   document.querySelector('#catalog-rows').innerHTML = products.map(item => `<tr>
     <td><strong>${escapeHTML(item.name)}</strong><small>${escapeHTML(item.sku)} · ${item.pack_size} per case</small></td>
-    <td>${stockPill(item.stock)}</td><td class="numeric">${money(priceFor(item))}</td>
+    <td>${stockPill(item.stock)}</td><td class="numeric">${money(priceFor(item))}${account().discount_bps ? `<small>List ${money(item.price_cents)}</small>` : ''}</td>
     <td class="numeric">${item.stock > 0
       ? `<button class="button small" aria-label="Add ${escapeHTML(item.name)}" data-add="${escapeHTML(item.sku)}">+ Add</button>`
       : `<button class="button small" data-substitutes="${escapeHTML(item.sku)}">Alternatives</button>`}</td></tr>`).join('')
