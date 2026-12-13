@@ -176,11 +176,21 @@ function openModal(title, content) {
 
 async function openSubstitutions(sku) {
   const data = await api(`/api/substitutions?sku=${encodeURIComponent(sku)}`);
+  const title = `Alternatives for ${data.product.name}`;
+  if (!data.alternatives.length) {
+    const subject = encodeURIComponent(`Availability inquiry for ${data.product.sku}`);
+    const contact = location.hash === '#storefront'
+      ? `<a class="button primary" href="mailto:sales@marketline.example?subject=${subject}">Contact Sales Desk</a>`
+      : '';
+    openModal(title, `<p class="message">There are no eligible substitutions for this item.</p>${contact}`);
+    return;
+  }
+
   const allowAdd = location.hash === '#quick-order';
   const content = data.alternatives.map(item => `<div class="list-item"><div><strong>${escapeHTML(item.name)}</strong>
     <small>${escapeHTML(item.origin)} · ${item.pack_size} per case · ${item.stock} cases</small></div>
     ${allowAdd ? `<button class="button small" data-add="${escapeHTML(item.sku)}">+ Add case</button>` : `<strong>${money(item.price_cents)}</strong>`}</div>`).join('');
-  openModal(`Alternatives for ${data.product.name}`, content || '<p class="message">There are no eligible substitutions for this item.</p>');
+  openModal(title, content);
 }
 
 function openOrder(orderId) {
