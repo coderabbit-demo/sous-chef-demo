@@ -137,14 +137,19 @@ function dispatchOrders(deliveryDate) {
 }
 
 async function copyDispatchBatch(button) {
-  const eligibleOrders = dispatchOrders(state.dispatchDate);
+  const deliveryDate = state.dispatchDate;
+  const eligibleOrders = dispatchOrders(deliveryDate);
   const batch = eligibleOrders.slice(0, dispatchBatchSize);
   if (!batch.length) return;
 
   button.disabled = true;
   try {
-    await navigator.clipboard.writeText(batch.map(order => order.order_id).join('\n'));
-    notify(`Copied ${batch.length} of ${eligibleOrders.length} dispatch orders.`);
+    const rows = batch.map(order => {
+      const date = new Date(order.delivery_date).toLocaleDateString();
+      return [date, order.order_id].join('\t');
+    });
+    await navigator.clipboard.writeText(rows.join('\n'));
+    notify(`Copied ${batch.length} of ${eligibleOrders.length} dispatch orders for ${deliveryDate}.`);
   } catch {
     notify('Could not copy the dispatch batch. Try again.');
   } finally {
@@ -160,7 +165,7 @@ function renderOrders() {
   }
   const dispatchBatch = dates.length ? `
     <section class="panel"><div class="panel-heading"><div>
-      <h2>Dispatch batch</h2><p>Copy synced order IDs for the selected delivery date.</p></div>
+      <h2>Dispatch batch</h2><p>Copy the delivery date and synced order IDs for the receiving console.</p></div>
       <label>Delivery date <select id="dispatch-date">
         ${dates.map(date => `<option value="${escapeHTML(date)}"${date === state.dispatchDate ? ' selected' : ''}>${escapeHTML(date)}</option>`).join('')}
       </select></label>
