@@ -145,12 +145,26 @@ function renderAccounts() {
     </section>`).join('')}</div>`;
 }
 
+function inlineAlternatives(item, catalog) {
+  return catalog.filter(candidate => candidate.family === item.family && candidate.stock > 0)
+    .sort((first, second) => first.price_cents - second.price_cents)
+    .slice(0, 2);
+}
+
 function renderStorefront() {
-  const products = state.data.catalog.filter(item => item.stock === 0);
+  const { catalog } = state.data;
+  const products = catalog.filter(item => item.stock === 0);
+  const rows = products.map(item => {
+    const alternatives = inlineAlternatives(item, catalog)
+      .map(candidate => escapeHTML(candidate.name)).join(', ');
+    return `<div class="list-item"><div><strong>${escapeHTML(item.name)}</strong>
+      <small>${escapeHTML(item.sku)} · ${escapeHTML(item.family)}</small>
+      <small>${alternatives ? `Suggested alternatives · ${alternatives}` : 'No suggestions for this item'}</small></div>
+      <button class="button small" data-substitutes="${escapeHTML(item.sku)}">Show alternatives</button></div>`;
+  }).join('');
   root.innerHTML = `${heading('Storefront preview', 'Review what a shopper sees when an item is unavailable.')}
     <section class="panel"><div class="panel-heading"><h2>Unavailable products</h2></div>
-      <div class="panel-body">${products.map(item => `<div class="list-item"><div><strong>${escapeHTML(item.name)}</strong><small>${escapeHTML(item.sku)} · ${escapeHTML(item.family)}</small></div>
-      <button class="button small" data-substitutes="${escapeHTML(item.sku)}">Show alternatives</button></div>`).join('') || '<p class="message">Everything is available.</p>'}</div></section>`;
+      <div class="panel-body">${rows || '<p class="message">Everything is available.</p>'}</div></section>`;
 }
 
 const screens = new Map([['overview', renderOverview], ['quick-order', renderQuickOrder],
