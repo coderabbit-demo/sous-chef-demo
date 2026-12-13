@@ -131,9 +131,28 @@ function renderQuickOrder() {
   showCart();
 }
 
+function syncedOrders(orders) {
+  return orders.filter(order => order.status === 'Synced' && order.erp_reference);
+}
+
 function renderOrders() {
+  const { orders } = state.data;
+  const syncedCount = syncedOrders(orders).length;
   root.innerHTML = `${heading('Order History', 'Follow orders and view their ERP references.', '<a class="button primary" href="#quick-order">+ Create order</a>')}
-    <section class="panel"><div class="panel-heading"><h2>All orders</h2><span class="muted">${state.data.orders.length} total</span></div>${orderRows(state.data.orders)}</section>`;
+    <section class="panel"><div class="panel-heading"><div><h2>All orders</h2>
+      <p>${orders.length} total · ${syncedCount} synced to ERP</p></div>
+      <button class="button small" type="button" data-copy-handoff${syncedCount ? '' : ' disabled'}>Copy ERP handoff</button></div>${orderRows(orders)}</section>`;
+}
+
+async function copyErpHandoff() {
+  const orders = syncedOrders(state.data.orders);
+  const rows = orders.map(order => [order.order_id, order.erp_reference, order.delivery_date].join('\t'));
+  try {
+    await navigator.clipboard.writeText(rows.join('\n'));
+    notify(`Copied ${orders.length} ERP ${orders.length === 1 ? 'reference' : 'references'}.`);
+  } catch {
+    notify('Could not copy the ERP handoff from this browser.');
+  }
 }
 
 function renderAccounts() {
@@ -215,6 +234,10 @@ document.addEventListener('click', async event => {
     finally { button.disabled = false; }
   } else if (order) {
     openOrder(order);
+  } else if (button.hasAttribute('data-copy-handoff')) {
+    button.disabled = true;
+    try { await copyErpHandoff(); }
+    finally { button.disabled = false; }
   } else if (accountId) {
     state.accountId = accountId;
     state.orderRequest = '';
