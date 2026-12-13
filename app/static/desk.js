@@ -9,6 +9,7 @@ const currency = new Intl.NumberFormat('en-US', { style: 'currency', currency: '
 const formatDate = new Intl.DateTimeFormat('en-US', { month: 'short', day: 'numeric' });
 const cart = new Map();
 const state = { data: null, accountId: '', deliveryDate: '', filter: '', orderRequest: '', toastTimer: null };
+let orderVolumeChart;
 
 function escapeHTML(value) {
   const escapes = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
@@ -79,7 +80,39 @@ function renderOverview() {
       <section class="panel"><div class="panel-heading"><div><h2>Recent orders</h2><p>Order and delivery status</p></div><a class="button small" href="#orders">View orders</a></div>${orderRows(orders.slice(0, 6))}</section>
       <section class="panel"><div class="panel-heading"><div><h2>Out of stock</h2><p>Check alternate products before you order</p></div></div>
       <div class="panel-body">${outOfStock.map(item => `<div class="list-item"><div><strong>${escapeHTML(item.name)}</strong><small>${escapeHTML(item.sku)} · ${item.pack_size} per case</small></div><button class="button small" data-substitutes="${escapeHTML(item.sku)}">Alternatives</button></div>`).join('') || '<p class="message">All products are in stock.</p>'}</div></section>
-    </div>`;
+    </div>
+    <section class="panel"><div class="panel-heading"><h2>Orders by delivery date</h2></div>
+      <div class="panel-body" id="order-volume"></div></section>`;
+  renderOrderVolume(orders);
+}
+
+function renderOrderVolume(orders) {
+  const counts = new Map();
+  for (const order of orders) {
+    counts.set(order.delivery_date, (counts.get(order.delivery_date) ?? 0) + 1);
+  }
+  const dates = [...counts.keys()].sort();
+  const panel = document.querySelector('#order-volume');
+  if (!dates.length) {
+    panel.textContent = 'No delivery dates to display.';
+    return;
+  }
+  if (!window.Chart) {
+    panel.textContent = dates.map(date => `${day(date)}: ${counts.get(date)}`).join(' · ');
+    return;
+  }
+  const canvas = document.createElement('canvas');
+  canvas.setAttribute('role', 'img');
+  canvas.setAttribute('aria-label', dates.map(date => `${day(date)}: ${counts.get(date)} orders`).join('; '));
+  panel.append(canvas);
+  orderVolumeChart = new window.Chart(canvas, {
+    type: 'bar',
+    data: {
+      labels: dates.map(day),
+      datasets: [{ label: 'Orders', data: dates.map(date => counts.get(date)) }],
+    },
+    options: { scales: { y: { beginAtZero: true, ticks: { precision: 0 } } } },
+  });
 }
 
 function stockPill(quantity) {
@@ -158,6 +191,8 @@ const screens = new Map([['overview', renderOverview], ['quick-order', renderQui
 
 function render() {
   if (!state.data) return;
+  orderVolumeChart?.destroy();
+  orderVolumeChart = undefined;
   const requested = location.hash.slice(1);
   const view = views.has(requested) ? requested : 'overview';
   document.querySelector('#breadcrumb').textContent = `Sales Desk / ${views.get(view)}`;
