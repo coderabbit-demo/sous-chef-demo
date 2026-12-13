@@ -20,3 +20,7 @@ node --check app/static/desk.js
 ## Storefront support
 
 When a storefront workflow has no available self-service next step, show a **Contact Sales Desk** option in the same view. For the demo, use the reserved address `sales@marketline.example` and identify it as a demo address. Open a message draft so shoppers can review what they share. Include a relevant public product SKU in the subject when available.
+
+## Operational diagnostics
+
+Sales Desk staff can see account contacts, contract discounts, and order details. Shared application logs are visible to support staff who do not have Sales Desk access. Log event names, counts, and correlation IDs in routine diagnostics. Keep account records and order details in the Sales Desk.

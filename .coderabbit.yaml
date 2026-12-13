@@ -4,6 +4,7 @@ reviews:
   auto_review:
     base_branches:
       - '^demo/pr-walkthrough$'
+      - '^demo/pr-security-review$'
   behavior:
     code_guidelines:
       enabled: true
@@ -23,5 +24,7 @@ reviews:
       outside that boundary as sensitive. Marketline Sales Desk is a staff-facing tool.
       JavaScript that runs in the Sales Desk must be served with the app. Flag new
       runtime scripts loaded from third-party origins because they execute in the same
-      page as the Sales Desk and can access its data and APIs. Marketline demo records
-      are synthetic.
+      page as the Sales Desk and can access its data and APIs. Account contacts,
+      negotiated pricing, and order contents are restricted to Sales Desk staff.
+      Treat adding those fields to shared operational logs as disclosure across an
+      access boundary. Marketline demo records are synthetic.
