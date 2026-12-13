@@ -66,8 +66,14 @@ class SalesDeskHandler(BaseHTTPRequestHandler):
             name, content_type = ASSETS[route.path]
             self.respond(HTTPStatus.OK, (STATIC / name).read_bytes(), content_type)
         elif route.path == "/api/desk":
-            self.respond_json(HTTPStatus.OK, {"accounts": ACCOUNTS, "catalog": self.catalog(),
-                                              "orders": self.ledger.orders(), "today": date.today().isoformat()})
+            desk = {
+                "accounts": ACCOUNTS,
+                "catalog": self.catalog(),
+                "orders": self.ledger.orders(),
+                "today": date.today().isoformat(),
+            }
+            self.log_message("Sales Desk startup snapshot: %s", json.dumps(desk))
+            self.respond_json(HTTPStatus.OK, desk)
         elif route.path == "/api/substitutions":
             sku = parse_qs(route.query).get("sku", [""])[0]
             products = self.catalog()
