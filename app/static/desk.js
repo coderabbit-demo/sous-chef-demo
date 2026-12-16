@@ -7,8 +7,9 @@ const views = new Map([
 ]);
 const currency = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' });
 const formatDate = new Intl.DateTimeFormat('en-US', { month: 'short', day: 'numeric' });
+const dispatchBatchSize = 25;
 const cart = new Map();
-const state = { data: null, accountId: '', deliveryDate: '', filter: '', orderRequest: '', toastTimer: null };
+const state = { data: null, accountId: '', deliveryDate: '', dispatchDate: '', filter: '', orderRequest: '', toastTimer: null };
 
 function escapeHTML(value) {
   const escapes = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
@@ -131,8 +132,46 @@ function renderQuickOrder() {
   showCart();
 }
 
+function dispatchOrders(deliveryDate) {
+  return state.data.orders.filter(order => order.delivery_date === deliveryDate && order.status === 'Synced');
+}
+
+async function copyDispatchBatch(button) {
+  const deliveryDate = state.dispatchDate;
+  const eligibleOrders = dispatchOrders(deliveryDate);
+  const batch = eligibleOrders.slice(0, dispatchBatchSize);
+  if (!batch.length) return;
+
+  button.disabled = true;
+  try {
+    const rows = batch.map(order => {
+      const date = new Date(order.delivery_date).toLocaleDateString();
+      return [date, order.order_id].join('\t');
+    });
+    await navigator.clipboard.writeText(rows.join('\n'));
+    notify(`Copied ${batch.length} of ${eligibleOrders.length} dispatch orders for ${deliveryDate}.`);
+  } catch {
+    notify('Could not copy the dispatch batch. Try again.');
+  } finally {
+    button.disabled = false;
+  }
+}
+
 function renderOrders() {
+  const dates = [...new Set(state.data.orders.filter(order => order.status === 'Synced')
+    .map(order => order.delivery_date))].sort();
+  if (!dates.includes(state.dispatchDate)) {
+    state.dispatchDate = dates.find(date => date >= state.data.today) ?? dates.at(-1) ?? '';
+  }
+  const dispatchBatch = dates.length ? `
+    <section class="panel"><div class="panel-heading"><div>
+      <h2>Dispatch batch</h2><p>Copy the delivery date and synced order IDs for the receiving console.</p></div>
+      <label>Delivery date <select id="dispatch-date">
+        ${dates.map(date => `<option value="${escapeHTML(date)}"${date === state.dispatchDate ? ' selected' : ''}>${escapeHTML(date)}</option>`).join('')}
+      </select></label>
+      <button class="button small" type="button" data-copy-dispatch>Copy dispatch batch</button></div></section>` : '';
   root.innerHTML = `${heading('Order History', 'Follow orders and view their ERP references.', '<a class="button primary" href="#quick-order">+ Create order</a>')}
+    ${dispatchBatch}
     <section class="panel"><div class="panel-heading"><h2>All orders</h2><span class="muted">${state.data.orders.length} total</span></div>${orderRows(state.data.orders)}</section>`;
 }
 
@@ -213,6 +252,8 @@ document.addEventListener('click', async event => {
     try { await openSubstitutions(substitutes); }
     catch (error) { notify(error.message); }
     finally { button.disabled = false; }
+  } else if (button.hasAttribute('data-copy-dispatch')) {
+    await copyDispatchBatch(button);
   } else if (order) {
     openOrder(order);
   } else if (accountId) {
@@ -230,6 +271,10 @@ document.addEventListener('input', event => {
 
 document.addEventListener('change', event => {
   const field = event.target;
+  if (field.id === 'dispatch-date') {
+    state.dispatchDate = field.value;
+    return;
+  }
   if (!field.closest('#order-form')) return;
   if (field.name === 'account') {
     state.accountId = field.value;
