@@ -1,7 +1,18 @@
 # yaml-language-server: $schema=https://www.coderabbit.ai/integrations/schema.v3.json
 version: 3
+inheritance: false
 reviews:
+  auto_review:
+    enabled: true
+    base_branches:
+      - '^demo/minimal-review-v3$'
   behavior:
+    profile: quiet
+    auto_approvals:
+      enabled: false
+    status:
+      progress_updates: false
+      fail_on_error: false
     code_guidelines:
       enabled: true
       filePatterns:
@@ -15,3 +26,23 @@ reviews:
         - repository: coderabbit-demo/sous-chef-shared
           instructions: Read the source implementation of rank_substitutes and the ERP order submission boundary before assessing alternate ranking or new order write paths.
     security_risk_instructions: All order mutations go through OrderGateway.submit, which verifies account scope, reserves inventory, and records the handoff. Treat new paths that write order data outside that boundary as sensitive. All customers, inventory, and order records in this sandbox are synthetic.
+  output:
+    summary:
+      placement: "off"
+    review_info: false
+    review_details: false
+    agent_fixes: false
+    walkthrough:
+      collapse: true
+      review_status: false
+      changed_files_summary: false
+      related_issues: false
+      related_prs: false
+    metadata:
+      labels:
+        mode: "off"
+      reviewers:
+        mode: "off"
+fun:
+  art: false
+  in_progress_fortune: false
